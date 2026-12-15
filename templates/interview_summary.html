@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Summary - ResumAI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #09090b;
+            --bg-panel: rgba(24, 24, 27, 0.6);
+            --primary: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(139, 92, 246, 0.2);
+            --success: #34d399;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg-base); color: var(--text-main); min-height: 100vh; padding: 20px; background-image: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 50%); }
+        
+        .container { max-width: 1000px; margin: 0 auto; }
+        
+        .header-card { 
+            background: var(--bg-panel); border-radius: 20px; padding: 40px; border: 1px solid var(--border); 
+            text-align: center; margin-bottom: 30px; backdrop-filter: blur(10px);
+        }
+        .header-card h1 { font-size: 2.5rem; margin-bottom: 10px; color: var(--success); }
+        .header-card p { color: var(--text-muted); font-size: 1.1rem; }
+        
+        .overall-score { 
+            font-size: 4rem; font-weight: 800; color: white; margin: 20px 0;
+            text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .history-grid { display: flex; flex-direction: column; gap: 20px; }
+        
+        .history-card { background: var(--bg-panel); border-radius: 16px; padding: 25px; border: 1px solid var(--border); }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .history-header h3 { font-size: 1.1rem; color: var(--primary); }
+        .score-tag { background: var(--primary); color: white; padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; }
+        
+        .q-text { font-weight: 600; margin-bottom: 10px; }
+        .a-text { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 15px; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; }
+        
+        .feedback-section { background: rgba(139, 92, 246, 0.05); padding: 15px; border-radius: 8px; border-left: 3px solid var(--primary); margin-bottom: 10px; }
+        .ideal-section { background: rgba(52, 211, 153, 0.05); padding: 15px; border-radius: 8px; border-left: 3px solid var(--success); }
+        
+        .btn-back { 
+            display: inline-flex; align-items: center; gap: 10px; background: var(--primary); color: white; 
+            text-decoration: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; transition: 0.3s;
+            margin-top: 30px;
+        }
+        .btn-back:hover { background: #7c3aed; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-card">
+            <h1>Interview Complete! 🎯</h1>
+            <p>Here is your performance report based on AI evaluation.</p>
+            <div class="overall-score">{{ avg_score }} / 10</div>
+            <p>Average Score</p>
+        </div>
+
+        <div class="history-grid">
+            {% for item in history %}
+            <div class="history-card">
+                <div class="history-header">
+                    <h3>Question {{ loop.index }}</h3>
+                    <span class="score-tag">Score: {{ item.score }}/10</span>
+                </div>
+                <div class="q-text">Q: {{ item.question }}</div>
+                <div class="a-text"><strong>Your Answer:</strong> {{ item.answer }}</div>
+                
+                <div class="feedback-section">
+                    <strong style="color: var(--primary);">AI Feedback:</strong><br>
+                    {{ item.feedback }}
+                </div>
+                <div class="ideal-section">
+                    <strong style="color: var(--success);">Ideal Answer:</strong><br>
+                    {{ item.ideal_answer }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center;">
+            <a href="/dashboard" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+            <a href="/reset-interview" class="btn-back" style="background: transparent; border: 1px solid var(--primary); margin-left: 10px;"><i class="fa-solid fa-rotate-right"></i> Take Interview Again</a>
+        </div>
+    </div>
+
+</body>
+</html>

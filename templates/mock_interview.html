@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Interview - ResumAI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #09090b;
+            --bg-panel: rgba(24, 24, 27, 0.8);
+            --primary: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(139, 92, 246, 0.2);
+            --success: #34d399;
+            --danger: #f87171;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg-base); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; background-image: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 50%); overflow: hidden;}
+        
+        /* Top Bar (Progress + Timer) */
+        .top-bar { padding: 15px 30px; background: var(--bg-panel); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .progress-container { width: 40%; }
+        .progress-text { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; display: flex; justify-content: space-between; }
+        .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.3s; }
+        
+        .timer-box { font-size: 1.2rem; font-weight: 600; color: var(--danger); display: flex; align-items: center; gap: 8px; background: rgba(248, 113, 113, 0.1); padding: 8px 15px; border-radius: 8px; border: 1px solid rgba(248, 113, 113, 0.3); }
+
+        /* Chat Area */
+        .chat-container { flex: 1; max-width: 900px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; padding: 20px; overflow: hidden; }
+        .chat-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        
+        .message { display: flex; gap: 15px; max-width: 85%; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .message.ai { align-self: flex-start; }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+        .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; flex-shrink: 0; }
+        .ai .avatar { background: rgba(139, 92, 246, 0.2); color: var(--primary); border: 1px solid var(--border); }
+        .user .avatar { background: rgba(52, 211, 153, 0.2); color: var(--success); border: 1px solid rgba(52, 211, 153, 0.3); }
+
+        .bubble { padding: 15px 20px; border-radius: 16px; font-size: 1rem; line-height: 1.5; background: var(--bg-panel); border: 1px solid var(--border); }
+        .user .bubble { background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.3); }
+
+        .feedback-card { margin-top: 15px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 15px; border-left: 4px solid var(--primary); }
+        .feedback-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 600; }
+        .score-badge { background: var(--primary); color: white; padding: 2px 10px; border-radius: 20px; font-size: 0.9rem; }
+        .feedback-text { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px; }
+        .ideal-answer { font-size: 0.85rem; color: var(--success); background: rgba(52, 211, 153, 0.1); padding: 10px; border-radius: 8px; }
+
+        /* Input Area */
+        .input-area { padding: 20px; background: var(--bg-panel); border-top: 1px solid var(--border); border-radius: 16px; margin-top: 20px; display: flex; gap: 10px; align-items: center; }
+        textarea { flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 15px; color: white; font-family: inherit; font-size: 1rem; resize: none; height: 60px; outline: none; transition: 0.3s; }
+        textarea:focus { border-color: var(--primary); }
+        
+        .btn-icon { background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--border); border-radius: 12px; width: 60px; height: 60px; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; cursor: pointer; transition: 0.3s; }
+        .btn-icon:hover { background: rgba(255,255,255,0.1); color: white; }
+        .btn-icon.recording { color: var(--danger); border-color: var(--danger); animation: pulse 1.5s infinite; }
+        
+        .btn-send { background: var(--primary); color: white; border: none; border-radius: 12px; padding: 0 30px; height: 60px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-send:hover { background: #7c3aed; }
+        .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* End Interview Button Area */
+        .action-area { display: flex; justify-content: center; margin-top: 15px; margin-bottom: 10px; }
+        .btn-end { background: transparent; border: 1px solid var(--danger); color: var(--danger); padding: 10px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; display: flex; align-items: center; gap: 8px;}
+        .btn-end:hover { background: rgba(248, 113, 113, 0.1); }
+
+        .loader { display: none; text-align: center; color: var(--primary); margin: 10px 0; font-size: 0.9rem; }
+        .loader.active { display: block; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="progress-container">
+            <div class="progress-text">
+                <span>Progress</span>
+                <span id="progress-label">0 / {{ questions|length }}</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-bar"></div></div>
+        </div>
+        <div class="timer-box">
+            <i class="fa-solid fa-stopwatch"></i> <span id="timer">02:00</span>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-box" id="chat-box">
+            <div class="message ai">
+                <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="bubble">Hello! I am your AI Interviewer. Let's begin. You have 2 minutes for each question.</div>
+            </div>
+        </div>
+
+        <div class="input-area" id="input-area" style="display: none;">
+            <button class="btn-icon" id="mic-btn" onclick="toggleMic()" title="Voice Input">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+            <textarea id="user-answer" placeholder="Type your answer or use the mic..."></textarea>
+            <button class="btn-send" id="send-btn" onclick="submitAnswer()">Send <i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        
+        <!-- End Interview Button -->
+        <div class="action-area" id="action-area" style="display: none;">
+            <button onclick="endInterviewEarly()" class="btn-end">
+                <i class="fa-solid fa-stop-circle"></i> End Interview Early
+            </button>
+        </div>
+
+        <div class="loader" id="loader">AI is evaluating your answer...</div>
+    </div>
+
+    <script>
+        const questions = {{ questions | tojson }};
+        let currentQuestionIndex = 0;
+        let timerInterval;
+        let timeLeft = 120; 
+        let isRecording = false;
+        let recognition = null;
+
+        const chatBox = document.getElementById("chat-box");
+        const inputArea = document.getElementById("input-area");
+        const userAnswerInput = document.getElementById("user-answer");
+        const loader = document.getElementById("loader");
+        const progressBar = document.getElementById("progress-bar");
+        const progressLabel = document.getElementById("progress-label");
+        const timerElement = document.getElementById("timer");
+        const micBtn = document.getElementById("mic-btn");
+        const actionArea = document.getElementById("action-area");
+
+        setTimeout(askQuestion, 1500);
+
+        function askQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                endInterview();
+                return;
+            }
+
+            progressLabel.innerText = `${currentQuestionIndex} / ${questions.length}`;
+            progressBar.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+            const question = questions[currentQuestionIndex];
+            chatBox.innerHTML += `
+                <div class="message ai">
+                    <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="bubble"><strong>Question ${currentQuestionIndex + 1}:</strong><br>${question}</div>
+                </div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            inputArea.style.display = "flex";
+            actionArea.style.display = "flex";
+            userAnswerInput.value = "";
+            userAnswerInput.focus();
+            
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 120;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Time's up! Submitting your answer automatically.");
+                    submitAnswer(); 
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const s = (timeLeft % 60).toString().padStart(2, '0');
+            timerElement.innerText = `${m}:${s}`;
+            if (timeLeft <= 30) timerElement.style.color = "#ef4444"; 
+            else timerElement.style.color = "var(--danger)";
+        }
+
+        async function submitAnswer() {
+            clearInterval(timerInterval);
+            const answer = userAnswerInput.value.trim() || "No answer provided (Timeout).";
+            const question = questions[currentQuestionIndex];
+
+            chatBox.innerHTML += `
+                <div class="message user">
+                    <div class="bubble">${answer}</div>
+                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                </div>`;
+            
+            userAnswerInput.value = "";
+            inputArea.style.display = "none";
+            actionArea.style.display = "none"; 
+            loader.classList.add("active");
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch('/evaluate-answer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question, answer: answer })
+                });
+
+                const data = await response.json();
+                loader.classList.remove("active");
+
+                if (data.error) throw new Error(data.error);
+
+                // AI ke answer se ** (bold symbols) hata rahe hain
+                const cleanFeedback = data.feedback.replace(/\*\*/g, '');
+                const cleanIdeal = data.ideal_answer.replace(/\*\*/g, '');
+
+                chatBox.innerHTML += `
+                    <div class="message ai">
+                        <div class="avatar"><i class="fa-solid fa-check-double"></i></div>
+                        <div class="bubble">
+                            <div class="feedback-card">
+                                <div class="feedback-header"><span>AI Feedback</span><span class="score-badge">Score: ${data.score}/10</span></div>
+                                <div class="feedback-text">${cleanFeedback}</div>
+                                <div class="ideal-answer"><strong>Ideal Answer:</strong> ${cleanIdeal}</div>
+                            </div>
+                        </div>
+                    </div>`;
+                
+                chatBox.scrollTop = chatBox.scrollHeight;
+                currentQuestionIndex++;
+                setTimeout(askQuestion, 2500);
+
+            } catch (error) {
+                loader.classList.remove("active");
+                alert("Error: " + error.message);
+                inputArea.style.display = "flex"; 
+                actionArea.style.display = "flex";
+            }
+        }
+
+        function endInterview() {
+            clearInterval(timerInterval);
+            progressLabel.innerText = `${questions.length} / ${questions.length}`;
+            progressBar.style.width = "100%";
+            timerElement.innerText = "00:00";
+            actionArea.style.display = "none";
+            
+            chatBox.innerHTML += `
+                <div class="message ai">
+                    <div class="avatar"><i class="fa-solid fa-trophy"></i></div>
+                    <div class="bubble" style="border-color: var(--success); background: rgba(52, 211, 153, 0.1);">
+                        <h3 style="color: var(--success); margin-bottom: 10px;">Interview Completed! 🎉</h3>
+                        You have answered all the questions.
+                        <br><br>
+                        <a href="/finish-interview" style="color: white; background: var(--primary); padding: 10px 20px; border-radius: 8px; text-decoration: none; display: inline-block;">View Final Report</a>
+                    </div>
+                </div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            document.getElementById("input-area").style.display = "none";
+        }
+
+        function endInterviewEarly() {
+            // Agar user ne ek bhi answer nahi diya, toh ruk jao
+            if (currentQuestionIndex < 1) {
+                alert("Please answer at least one question before ending the interview.");
+                return;
+            }
+
+            if (confirm("Are you sure you want to end the interview early? Your progress will be evaluated.")) {
+                clearInterval(timerInterval);
+                window.location.href = "/finish-interview"; 
+            }
+        }
+
+        function toggleMic() {
+            if (!('webkitSpeechRecognition' in window)) {
+                alert("Your browser doesn't support voice input. Use Chrome.");
+                return;
+            }
+            
+            if (isRecording) {
+                recognition.stop();
+                return;
+            }
+
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            
+            recognition.onstart = function() {
+                isRecording = true;
+                micBtn.classList.add("recording");
+            };
+            
+            recognition.onresult = function(event) {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
+                }
+                userAnswerInput.value += finalTranscript + " ";
+            };
+            
+            recognition.onend = function() {
+                isRecording = false;
+                micBtn.classList.remove("recording");
+            };
+            
+            recognition.start();
+        }
+    </script>
+</body>
+</html>

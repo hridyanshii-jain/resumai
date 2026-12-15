@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ResumAI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #09090b;
+            --bg-panel: rgba(24, 24, 27, 0.6);
+            --primary: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(139, 92, 246, 0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        
+        body { 
+            background: var(--bg-base); 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            padding: 20px; 
+            background-image: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+        }
+        
+        /* Navbar */
+        .navbar { 
+            max-width: 1300px; margin: 0 auto 30px auto; display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 25px; background: var(--bg-panel); border-radius: 16px; border: 1px solid var(--border); 
+            backdrop-filter: blur(10px);
+        }
+        .navbar .logo { font-weight: 700; font-size: 1.2rem; color: #c084fc; display: flex; align-items: center; gap: 10px; }
+        .navbar a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .navbar a:hover { color: white; }
+        
+        /* Main Grid Layout */
+        .dashboard-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr 1fr; /* 3 Columns */
+            grid-template-rows: auto auto;
+            gap: 20px;
+        }
+
+        /* Common Card Style */
+        .card { 
+            background: var(--bg-panel); 
+            border-radius: 20px; 
+            padding: 25px; 
+            border: 1px solid var(--border); 
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card h3 { 
+            font-size: 1.1rem; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; 
+            padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-weight: 600;
+        }
+
+        /* Column 1: Score & Actions (Takes full height of 2 rows) */
+        .score-panel {
+            grid-row: span 2;
+            text-align: center;
+            justify-content: center;
+        }
+        .score-circle {
+            width: 160px; height: 160px; border-radius: 50%; margin: 0 auto 20px auto;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 2.8rem; font-weight: 800; color: white;
+            background: conic-gradient(var(--primary) {{ result.match_score }}%, rgba(255,255,255,0.1) {{ result.match_score }}%);
+            position: relative;
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.3);
+        }
+        .score-circle::before { content: ''; position: absolute; width: 140px; height: 140px; background: var(--bg-base); border-radius: 50%; }
+        .score-circle span { position: relative; z-index: 1; text-shadow: 0 0 10px var(--primary); }
+        
+        .score-panel p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 30px; }
+        
+        .action-btn {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%; padding: 15px; border-radius: 12px; border: none;
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.3s;
+            text-decoration: none; margin-bottom: 12px;
+        }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4); }
+        .btn-primary:hover { background: #7c3aed; transform: translateY(-2px); }
+        .btn-secondary { background: rgba(139, 92, 246, 0.1); color: var(--primary); border: 1px solid var(--primary); }
+        .btn-secondary:hover { background: rgba(139, 92, 246, 0.2); }
+
+        /* Column 2: Missing Skills & Graph */
+        .skills-panel h3 { color: #f87171; }
+        .result-list { list-style: none; margin-bottom: 20px; }
+        .result-list li { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 12px; padding-left: 20px; position: relative; line-height: 1.4; }
+        .result-list li::before { content: '•'; position: absolute; left: 0; color: #f87171; font-size: 1.2rem; top: -2px; }
+
+        /* Custom CSS Bar Graph */
+        .graph-container { margin-top: auto; padding-top: 20px; border-top: 1px dashed rgba(255,255,255,0.1); }
+        .graph-title { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; }
+        .bar-group { display: flex; align-items: center; margin-bottom: 12px; gap: 10px; }
+        .bar-label { width: 80px; font-size: 0.8rem; color: var(--text-main); }
+        .bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), #d946ef); }
+        
+        /* Column 3: Improvements */
+        .improve-panel h3 { color: #fbbf24; }
+        .improve-panel .result-list li::before { color: #fbbf24; }
+
+        /* Row 2: Interview Questions (Takes span of 2 columns) */
+        .interview-panel {
+            grid-column: span 2;
+            border-color: rgba(52, 211, 153, 0.3);
+        }
+        .interview-panel h3 { color: #34d399; }
+        .interview-panel .result-list { 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; 
+            max-height: 250px; overflow-y: auto; padding-right: 10px;
+        }
+        .interview-panel .result-list li::before { color: #34d399; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+
+        @media (max-width: 1100px) {
+            .dashboard-container { grid-template-columns: 1fr; }
+            .score-panel { grid-row: auto; }
+            .interview-panel { grid-column: auto; }
+            .interview-panel .result-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo"><i class="fa-solid fa-cube"></i> ResumAI Dashboard</div>
+        <a href="/analyzer"><i class="fa-solid fa-arrow-left"></i> New Analysis</a>
+    </nav>
+
+    <div class="dashboard-container">
+        
+        <!-- 1. Score & Actions (Left Column) -->
+        <div class="card score-panel">
+            <div class="score-circle">
+                <span>{{ result.match_score }}%</span>
+            </div>
+            <h2 style="font-size: 1.5rem; margin-bottom: 5px;">Match Score</h2>
+            <p>Compatibility with this job.</p>
+            
+            <a href="/mock-interview" class="action-btn btn-primary">
+                <i class="fa-solid fa-microphone-lines"></i> Mock Interview
+            </a>
+            <button onclick="alert('PDF Report download coming soon!')" class="action-btn btn-secondary">
+                <i class="fa-solid fa-download"></i> Download Report
+            </button>
+        </div>
+
+        <!-- 2. Missing Skills + Graph (Middle Column) -->
+        <div class="card skills-panel">
+            <h3><i class="fa-solid fa-triangle-exclamation"></i> Missing Skills</h3>
+            <ul class="result-list">
+                {% for skill in result.missing_skills %}
+                    <li>{{ skill }}</li>
+                {% endfor %}
+            </ul>
+
+            <!-- Add a cool CSS Graph for visual effect -->
+            <div class="graph-container">
+                <div class="graph-title">Skill Coverage</div>
+                <div class="bar-group">
+                    <span class="bar-label">Backend</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 80%;"></div></div>
+                </div>
+                <div class="bar-group">
+                    <span class="bar-label">AI / ML</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 65%;"></div></div>
+                </div>
+                <div class="bar-group">
+                    <span class="bar-label">MLOps</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 30%;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Areas to Improve (Right Column) -->
+        <div class="card improve-panel">
+            <h3><i class="fa-solid fa-lightbulb"></i> Areas to Improve</h3>
+            <ul class="result-list">
+                {% for imp in result.improvements %}
+                    <li>{{ imp }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- 4. Interview Questions (Bottom Row, Span 2 columns) -->
+        <div class="card interview-panel">
+            <h3><i class="fa-solid fa-comments"></i> Interview Prep</h3>
+            <ul class="result-list">
+                {% for q in result.interview_questions %}
+                    <li>{{ q }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+
+</body>
+</html>

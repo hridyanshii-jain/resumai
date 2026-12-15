@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - ResumAI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            margin: 0; padding: 0; font-family: 'Outfit', sans-serif; 
+            background: #09090b; color: white; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background-image: radial-gradient(circle at 50% -20%, #8b5cf6 0%, transparent 50%);
+        }
+        .container { text-align: center; max-width: 800px; padding: 20px; }
+        h1 { font-size: 4rem; margin-bottom: 20px; font-weight: 800; background: linear-gradient(to right, #c084fc, #d946ef); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        p { font-size: 1.2rem; color: #94a3b8; margin-bottom: 40px; }
+        .btn-group { display: flex; gap: 20px; justify-content: center; }
+        .btn { padding: 15px 40px; border-radius: 30px; font-size: 1.1rem; font-weight: 600; text-decoration: none; transition: 0.3s; }
+        .btn-primary { background: #8b5cf6; color: white; box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); }
+        .btn-primary:hover { background: #7c3aed; transform: translateY(-3px); }
+        .btn-secondary { background: transparent; color: white; border: 2px solid #8b5cf6; }
+        .btn-secondary:hover { background: rgba(139, 92, 246, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Analyze Your Resume with AI</h1>
+        <p>Instantly match your resume with job descriptions. Get a match score, missing skills, and interview prep questions.</p>
+        <div class="btn-group">
+            <a href="/login" class="btn btn-primary">Login</a>
+            <a href="/signup" class="btn btn-secondary">Create Account</a>
+        </div>
+    </div>
+</body>
+</html>

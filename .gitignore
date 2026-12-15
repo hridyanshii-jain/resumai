@@ -1,0 +1,22 @@
+# Virtual Environment (Aapke folder ka naam)
+resume_analyser/
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Database / Vector DB
+*.db
+*.sqlite3
+chroma_db/
+data/
+
+# IDE
+.vscode/
+.idea/
