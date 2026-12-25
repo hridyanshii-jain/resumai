@@ -97,6 +97,5 @@ resumai/
 **Hridyanshi Jain**  
 Junior AI/ML Developer | Data Analyst  
 - GitHub: [github.com/hridyanshii-jain](https://github.com/hridyanshii-jain)
-- LinkedIn: [linkedin.com/in/hridyanshii-jain](https://linkedin.com/in/hridyanshii-jain)
 
 ---
