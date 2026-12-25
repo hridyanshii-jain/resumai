@@ -67,7 +67,7 @@ An AI-powered full-stack web application that analyzes resumes against job descr
 
 ## 📁 Project Structure
 
-```text
+``` text
 resumai/
 ├── app.py
 ├── templates/ (welcome.html, login.html, signup.html, index.html, dashboard.html, mock_interview.html, interview_summary.html)
@@ -76,6 +76,7 @@ resumai/
 ├── Procfile
 └── .gitignore
 
+```
 
 ---
 
@@ -99,4 +100,3 @@ Junior AI/ML Developer | Data Analyst
 - LinkedIn: [linkedin.com/in/hridyanshii-jain](https://linkedin.com/in/hridyanshii-jain)
 
 ---
-
